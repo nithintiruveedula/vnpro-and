@@ -1,16 +1,17 @@
 plugins {
     id 'com.android.application'
+    id 'com.google.gms.google-services'
 }
 
 def appStartUrl = providers.gradleProperty('appStartUrl')
         .getOrElse('https://vnmax.vercel.app/')
 
 android {
-    namespace 'com.vnpro.vnmessenger'
+    namespace 'com.vnmessenger.app'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.vnpro.vnmessenger'
+        applicationId 'com.vnmessenger.app'
         minSdk 23
         targetSdk 34
         versionCode 1
@@ -21,4 +22,11 @@ android {
     buildFeatures {
         buildConfig true
     }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
 }
