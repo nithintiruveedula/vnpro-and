@@ -8,6 +8,8 @@ The APK needs an internet connection. The attached web bundle does not include t
 
 Pushes that change Android project files build a debug APK in GitHub Actions. Download `VNmessenger-debug` from the workflow run's **Artifacts** section.
 
+The current installable APK is also checked in at `apk/VNmessenger.apk`.
+
 To build locally, install JDK 17, Gradle 8.9, and Android SDK Platform 35, then run:
 
 ```sh
