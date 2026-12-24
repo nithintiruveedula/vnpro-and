@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html data-android-build="1" lang="en">
+<head><script>try{if(/Android/i.test(navigator.userAgent)||document.documentElement.hasAttribute("data-android-build"))document.documentElement.setAttribute("data-android","1")}catch(e){}</script>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+
+<meta id="themeColorMeta" name="theme-color" content="#0095F6">
+
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="VNmessenger — private chat, calls, stories and shared music in one installable app. Chat. Call. Together.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VNmessenger">
+<meta property="og:title" content="VNmessenger">
+<meta property="og:description" content="Private chat, calls, stories and shared music in one installable app.">
+<meta property="og:image" content="icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="VNmessenger">
+<meta name="twitter:description" content="Private chat, calls, stories and shared music in one installable app.">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>document.documentElement.classList.add("vn-js-enabled");try{var b=localStorage.getItem("vn_bubble_style");if(b&&/^(soft|pill|sharp|flat|outline|glass|neon|comic)$/.test(b))document.documentElement.setAttribute("data-vn-bubble",b);}catch(e){}try{var t=localStorage.getItem("vnm-theme")||"dark",g=localStorage.getItem("vnm-glass-base")==="light"?"light":"dark";if(t==="glass"){document.documentElement.setAttribute("data-theme",g);document.documentElement.setAttribute("data-glass",g);document.documentElement.setAttribute("data-glass-frost",localStorage.getItem("vnm-glass-frost")||"medium")}}catch(e){}</script>
+<script>try{if(localStorage.getItem("vnmessenger_session"))document.documentElement.classList.add("vn-has-session")}catch(e){}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://eyhmbqrttibondhfncgr.supabase.co">
+<link rel="preconnect" href="https://eyhmbqrttibondhfncgr.supabase.co" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4" as="script">
+<link rel="preload" href="js/app.js" as="script">
+<link rel="manifest" href="/manifest.json">
+
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VNmessenger">
+
+<title>VNmessenger</title>
+
+
+<link rel="stylesheet" href="css/vn-bundle.css">
+<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__vnInstallEvt=e;});</script>
+</head>
+
+<body>
+<div id="vnSplashScreen" class="vn-splash" role="status" aria-live="polite" aria-label="Loading VNmessenger">
+  <div class="vn-sp-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="vn-sp-core">
+    <div class="vn-sp-logo">
+      <span class="vn-sp-ring" aria-hidden="true"></span>
+      <img src="icons/logo.svg" width="96" height="96" alt="" fetchpriority="high">
+    </div>
+    <div class="vn-sp-word"><b>VN</b>messenger</div>
+    <div class="vn-sp-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <p class="vn-sp-foot">Connect &middot; Chat &middot; Share</p>
+</div>
+<script>
+(function(){
+  var splash=document.getElementById('vnSplashScreen');
+  if(!splash)return;
+  try{var savedTheme=localStorage.getItem('vnm-theme')||'dark';if(savedTheme==='light'||(savedTheme==='glass'&&localStorage.getItem('vnm-glass-base')==='light'))splash.classList.add('is-light')}catch(e){}
+  var start=Date.now(),done=false,hasSession=document.documentElement.classList.contains('vn-has-session');
+  function dismiss(){
+    if(done)return;done=true;
+    var wait=Math.max(0,150-(Date.now()-start));
+    setTimeout(function(){
+      splash.classList.add('is-leaving');
+      setTimeout(function(){splash.hidden=true;splash.remove();},380);
+    },wait);
+  }
+  /* S4/S5 (plan75): signed-out people see the sign-in form as soon as the page is parsed. Signed-in people keep the splash until
+     #app is actually shown (no blank gap between splash and app). Hard cap 1.8 s so a slow request can never trap anyone. */
+  function appShown(){var a=document.getElementById('app');return !!a&&!a.classList.contains('hidden');}
+  function arm(){
+    if(!hasSession||appShown()){dismiss();return;}
+    var a=document.getElementById('app');if(!a){dismiss();return;}
+    new MutationObserver(function(_,mo){if(appShown()){mo.disconnect();dismiss();}}).observe(a,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState!=='loading')arm();
+  else document.addEventListener('DOMContentLoaded',arm,{once:true});
+  setTimeout(dismiss,1800);
+})();
+</script>
+<a class="vn-skip" href="#main" hidden>Skip to content</a>
+<noscript><div style="padding:32px;font-family:system-ui,sans-serif;text-align:center"><h1>VNmessenger needs JavaScript</h1><p>Please turn JavaScript on in your browser settings and reload this page.</p></div></noscript>
+
+
+<!-- ======================================================
+     AUTH SCREEN
+====================================================== -->
+
+<section id="authScreen">
+
+    <div class="auth-card">
+
+        <div class="vn-auth-mark" aria-hidden="true">
+            <img src="icons/logo.svg" alt="" width="88" height="88">
+        </div>
+        <div class="logo vn-wordmark"><span class="vn-w-vn">VN</span>Messenger</div>
+
+        <div class="auth-subtitle">
+            Chat. Call. Together.
+        </div>
+
+        <div class="auth-tabs">
+
+            <button
+                id="loginTab"
+                class="auth-tab active"
+                type="button"
+            >
+                Log in
+            </button>
+
+            <button
+                id="signupTab"
+                class="auth-tab"
+                type="button"
+            >
+                Sign up
+            </button>
+
+        </div>
+
+        <form id="authForm">
+
+            <div class="field">
+                <label for="authUsername">Username</label>
+
+                <input
+                    id="authUsername"
+                    type="text"
+                    autocomplete="username"
+                    minlength="3"
+                    maxlength="30"
+                    placeholder="Username"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="authPassword">Password</label>
+
+                <input
+                    id="authPassword"
+                    type="password"
+                    autocomplete="current-password"
+                    minlength="6"
+                    placeholder="Password"
+                    required
+                >
+            </div>
+
+            <div
+                id="signupExtra"
+                class="hidden"
+            >
+
+                <div class="field">
+
+                    <label for="signupDisplayName">Display name</label>
+
+                    <input
+                        id="signupDisplayName"
+                        type="text"
+                        maxlength="50"
+                        placeholder="Your display name"
+                    >
+
+                </div>
+
+            </div>
+
+            <button
+                class="primary-btn"
+                id="authButton"
+                type="submit"
+            >
+                Continue
+            </button>
+
+            <div
+                id="authMessage"
+                class="auth-message"
+                role="alert"
+                aria-live="assertive"
+                aria-atomic="true"
+            ></div>
+
+        </form>
+
+        <div class="vn-login-extra"><a href="#" id="vnLoginInstall">Install app</a><div>Your messages stay on your device</div></div>
+        <p class="vn-auth-legal">By continuing you agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     MAIN APPLICATION
+====================================================== -->
+
+<div id="app" class="hidden">
+
+    <header class="topbar">
+
+        <div class="brand vn-wordmark">
+            <img class="brand-mark" src="icons/logo.svg" alt="" width="32" height="32">
+            <span><span class="vn-w-vn">VN</span>Messenger</span>
+        </div>
+
+        <div class="top-actions">
+
+            <button
+                class="icon-btn"
+                id="globalSearchBtn"
+                title="Search chats, messages and files"
+                aria-label="Search chats, messages and files"
+            >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+
+            <div class="chat-actions-divider"></div>
+
+            <button
+                class="icon-btn"
+                id="backupBtn"
+                title="Backup"
+            >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.8A4 4 0 0 0 6.5 19h11z"></path></svg>
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <main id="main">
+
+        <!-- ==================================================
+             CHATS
+        ================================================== -->
+
+        <section
+            id="chatsPage"
+            class="tab-page active"
+        >
+
+            <div class="page-header">
+
+                <div>
+                    <h1 class="page-title">
+                        Chats
+                    </h1>
+
+                    <div class="page-subtitle">
+                        Your conversations
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="search-box">
+
+                <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+
+                <input
+                    id="chatSearch"
+                    type="search"
+                    aria-label="Search chats, messages and files"
+                    aria-controls="vn80UnifiedSearch"
+                    aria-expanded="false"
+                    placeholder="Search chats, messages or files…"
+                >
+
+            </div>
+
+            <div
+                id="pullToRefreshIndicator"
+                class="pull-to-refresh-indicator"
+            >
+                Refreshing...
+            </div>
+
+            <div
+                id="chatList"
+                class="list"
+            ></div>
+
+        </section>
+
+
+        <!-- ==================================================
+             PEOPLE (people + together)
+        ================================================== -->
+
+        <section
+            id="peoplePage"
+            class="tab-page"
+        >
+
+            <div class="page-header vn-page-head">
+                <div>
+                    <h1 class="page-title">Friends</h1>
+                    <div class="page-subtitle">Your contacts, requests and stories</div>
+                </div>
+            </div>
+
+            <div class="vn-segment" role="tablist" aria-label="Friends sections">
+                <button id="peopleTab" class="vn-seg active" data-pane="peoplePanePeople" role="tab" aria-controls="peoplePanePeople" aria-selected="true" tabindex="0" type="button">Friends</button>
+                <button id="hubTab" class="vn-seg" data-pane="peoplePaneRequests" role="tab" aria-controls="peoplePaneRequests" aria-selected="false" tabindex="-1" type="button">Requests<span id="vnReqBadge" class="vn-req-badge" hidden>0</span></button>
+            </div>
+
+            <div id="peoplePanePeople" class="vn-pane active" role="tabpanel" aria-labelledby="peopleTab" aria-hidden="false" tabindex="0">
+                <div class="add-contact">
+
+                <input
+                    id="contactUsername"
+                    type="text"
+                    aria-label="Find people by username"
+                    autocomplete="off"
+                    placeholder="Username"
+                >
+
+                <button
+                    id="findContactBtn"
+                    class="small-btn"
+                >
+                    Find
+                </button>
+
+            </div>
+
+            <div
+                id="contactList"
+                class="list"
+            ></div>
+            </div>
+
+            <div id="peoplePaneRequests" class="vn-pane" role="tabpanel" aria-labelledby="hubTab" aria-hidden="true" tabindex="0"></div>
+
+
+        </section>
+
+
+        <!-- ==================================================
+             PROFILE
+        ================================================== -->
+
+        <section
+            id="profilePage"
+            class="tab-page"
+        >
+
+            <div class="page-header">
+
+                <h1 class="page-title">
+                    Settings
+                </h1>
+
+                <div class="page-subtitle">
+                    Your account and preferences
+                </div>
+
+            </div>
+
+            <div class="profile-card">
+
+                <div
+                    id="profileAvatar"
+                    class="profile-avatar"
+                >
+                    V
+                </div>
+
+                <div
+                    id="profileName"
+                    class="profile-name"
+                >
+                    User
+                </div>
+
+                <div
+                    id="profileUsername"
+                    class="profile-username"
+                >
+                    @user
+                </div>
+
+                <div
+                    id="profileBio"
+                    class="page-subtitle"
+                ></div>
+
+                <div class="profile-actions">
+
+                    <button id="editProfileBtn">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"></path></svg>
+                        Edit profile
+                    </button>
+
+                    <button id="backupProfileBtn">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Backup messages
+                    </button>
+
+                    <button id="restoreProfileBtn">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                        Restore local backup
+                    </button>
+
+                    <button id="installAppBtn">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 11 12 16 17 11"></polyline><path d="M5 21h14"></path></svg>
+                        Install app
+                    </button>
+
+                    <button id="shareAppBtn">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                        Share app
+                    </button>
+
+                    <button id="exportSettingsBtn">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Export settings
+                    </button>
+
+                    <label id="importSettingsLabel" class="auth-tab" style="display:flex; align-items:center; gap:10px; cursor:pointer; margin-top:0;">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                        Import settings
+                        <input id="importSettingsInput" type="file" accept="application/json" class="hidden">
+                    </label>
+
+                    <label class="vns-row" for="soundEffectsToggle"><span class="vns-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="vns-txt"><span class="vns-title">Sound effects</span></span><input id="soundEffectsToggle" type="checkbox" class="vns-switch" role="switch" checked></label>
+
+                    <button
+                        id="logoutBtn"
+                        class="logout"
+                    >
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        Logout
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="settings-section-label">Notifications</div>
+
+            <div class="profile-actions" style="margin-top:0; margin-bottom:18px;">
+
+                <button id="enableNotificationsBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    Enable browser notifications
+                </button>
+
+                <div id="notificationStatus" class="page-subtitle" style="padding:0 2px;">
+                    Browser notifications are not enabled.
+                </div>
+
+            </div>
+
+            <div class="settings-section-label">Appearance</div>
+
+            <div class="auth-tabs" style="margin:0 0 16px;">
+
+                <button class="auth-tab" data-theme-option="light" type="button">
+                    Light
+                </button>
+
+                <button class="auth-tab" data-theme-option="dark" type="button">
+                    Dark
+                </button>
+
+                <button class="auth-tab" data-theme-option="glass" type="button">
+                    Glass
+                </button>
+
+                <button class="auth-tab" data-theme-option="system" type="button">
+                    System
+                </button>
+
+            </div>
+
+            <div class="vn-glass-row" data-glass-row hidden>
+
+                <div class="vn-glass-cap">Glass style</div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab" data-glass-base="dark" type="button">Dark glass</button>
+                    <button class="auth-tab" data-glass-base="light" type="button">Light glass</button>
+                </div>
+
+                <div class="vn-glass-cap">Frost</div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab" data-glass-frost="soft" type="button">Soft</button>
+                    <button class="auth-tab" data-glass-frost="medium" type="button">Medium</button>
+                    <button class="auth-tab" data-glass-frost="strong" type="button">Strong</button>
+                </div>
+
+            </div>
+
+            <div class="settings-section-label" style="margin-top:18px;">
+                Chat wallpaper
+                <span class="page-subtitle" style="display:block; font-weight:400; margin-top:2px;">
+                    Open any chat → ⋮ menu → Chat theme or Chat wallpaper to customize per-conversation. Also stored on this device only — nothing is sent to the server.
+                </span>
+            </div>
+
+            <div class="settings-section-label" style="margin-top:18px;">
+                Storage &amp; memory
+                <span class="page-subtitle" style="display:block; font-weight:400; margin-top:2px;">
+                    VNmessenger keeps recent chats and cached files ready for offline use. If the app feels slow or is using a lot of space, these can help.
+                </span>
+            </div>
+
+            <div class="profile-actions" style="margin-top:0; margin-bottom:10px;">
+
+                <button id="freeUpMemoryBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"></path><path d="M12 6v6l4 2"></path></svg>
+                    Free up memory
+                </button>
+
+                <button id="clearCacheBtn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Clear cached files
+                </button>
+
+                <div id="storageUsageStatus" class="page-subtitle" style="padding:0 2px;"></div>
+
+            </div>
+
+            <label class="vns-row" for="muteWhileOpenToggle"><span class="vns-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span class="vns-txt"><span class="vns-title">Mute notifications while app is open</span><span class="vns-sub">Avoid duplicate alerts when you already have VNmessenger open and focused.</span></span><input id="muteWhileOpenToggle" type="checkbox" class="vns-switch" role="switch" checked></label>
+
+                    </section>
+
+
+        <!-- ==================================================
+             AI TUTOR
+        ================================================== -->
+
+        <section
+            id="aiPage"
+            class="tab-page ai-page"
+        >
+
+            <div class="page-header ai-page-header">
+
+                <div>
+                    <h1 class="page-title">
+                        Jarvis
+                    </h1>
+
+                    <div class="page-subtitle">
+                        Ask me anything
+                    </div>
+                </div>
+
+                <div class="ai-header-actions">
+
+                    <button
+                        id="aiCompilerBtn"
+                        class="icon-btn"
+                        title="Compiler"
+                    >
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 9 10 12 7 15"></polyline><line x1="12" y1="15" x2="17" y2="15"></line></svg>
+                    </button>
+
+                    <button
+                        id="aiHistoryBtn"
+                        class="icon-btn"
+                        title="Chat history"
+                    >
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+                    </button>
+
+                    <button
+                        id="aiNewChatBtn"
+                        class="icon-btn"
+                        title="New chat"
+                    >
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div
+                class="ai-mode-row"
+                id="aiModeRow"
+            >
+                <button class="ai-mode-chip active" data-mode="chat">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Chat
+                </button>
+                <button class="ai-mode-chip" data-mode="learn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Learn
+                </button>
+                <button class="ai-mode-chip" data-mode="mcq">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"></line><line x1="9" y1="12" x2="20" y2="12"></line><line x1="9" y1="18" x2="20" y2="18"></line><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></svg>
+                    MCQ
+                </button>
+                <button class="ai-mode-chip" data-mode="exam">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"></path><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>
+                    Exam
+                </button>
+                <button class="ai-mode-chip" data-mode="code">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    Code
+                </button>
+                <button class="ai-mode-chip" data-mode="doubt">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"></path><circle cx="12" cy="17.4" r=".65" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="9"></circle></svg>
+                    Doubt
+                </button>
+            </div>
+
+            <div
+                id="aiMessages"
+                class="messages ai-messages"
+            ></div>
+
+            <div
+                id="aiErrorBar"
+                class="send-error hidden"
+            >
+                <span id="aiErrorText"></span>
+                <button id="aiErrorDismiss">Dismiss</button>
+            </div>
+
+            <div class="vn-ai-chips" id="vnAiChips">
+                <button type="button" data-fill="Explain simply: ">Explain</button>
+                <button type="button" data-fill="Write a message that says ">Write</button>
+                <button type="button" data-fill="Give me ideas for ">Ideas</button>
+                <button type="button" data-fill="Translate to English: ">Translate</button>
+                <button type="button" data-fill="Explain step by step: ">Step by step</button>
+            </div>
+
+            <div class="composer">
+
+                <textarea
+                    id="aiInput"
+                    rows="1"
+                    maxlength="8000"
+                    aria-label="Message Jarvis"
+                    placeholder="Message Jarvis..."
+                ></textarea>
+
+                <button
+                    id="aiSendBtn"
+                    class="send-btn"
+                    title="Send"
+                >
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         TAB NAVIGATION: Chats · People · AI · Settings
+    ===================================================== -->
+
+    <!-- single "new chat" + button, bottom of the Chats tab only -->
+<button id="chatsComposeBtn" class="vn-fab" type="button" title="New chat" aria-label="New chat">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+</button>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+
+        <div class="sidebar-brand" aria-label="VNmessenger">
+            <img src="icons/logo.svg" alt="" width="44" height="44" loading="eager">
+            <div class="sidebar-brand-copy">
+                <span class="sidebar-brand-name"><strong>VN</strong>messenger</span>
+                <span class="sidebar-brand-tagline">Connect. Chat. Share.</span>
+            </div>
+        </div>
+
+        <button
+            class="nav-item active"
+            data-tab="chatsPage"
+            type="button"
+        >
+            <div class="nav-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5.5a8.38 8.38 0 0 1-1-4A8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"></path></svg>
+            </div>
+            <span class="nav-label">Chats</span>
+        </button>
+        <button
+            class="nav-item"
+            data-tab="peoplePage"
+            type="button"
+        >
+            <div class="nav-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <span class="nav-label">People</span>
+        </button>
+        <button
+            class="nav-item"
+            data-tab="aiPage"
+            type="button"
+        >
+            <div class="nav-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.8 5.8L20 9.5l-6.2 1.7L12 17l-1.8-5.8L4 9.5l6.2-1.7z"></path><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z"></path></svg>
+            </div>
+            <span class="nav-label">AI</span>
+        </button>
+        <button
+            class="nav-item"
+            data-tab="profilePage"
+            type="button"
+        >
+            <div class="nav-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </div>
+            <span class="nav-label">Settings</span>
+        </button>
+
+    </nav>
+
+</div>
+
+
+<!-- ======================================================
+     CHAT VIEW
+====================================================== -->
+
+<section id="chatView">
+
+    <div class="chat-empty-state">
+
+        <div class="chat-empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+        </div>
+
+        <div class="chat-empty-title">Select a conversation</div>
+
+        <div class="chat-empty-text">
+            Choose an existing conversation or start a new one to begin messaging.
+        </div>
+
+        <button
+            id="chatEmptyStartBtn"
+            class="primary-btn"
+            type="button"
+            style="width:auto;padding:12px 22px;"
+        >
+            Start new conversation
+        </button>
+
+    </div>
+
+    <header class="chat-header">
+
+        <button
+            id="backChat"
+            class="back-btn"
+        >
+            ‹
+        </button>
+
+        <div
+            id="chatAvatar"
+            class="avatar"
+        >
+            V
+        </div>
+
+        <div class="chat-user" id="chatUserInfo">
+
+            <div
+                id="chatUserName"
+                class="chat-user-name"
+            >
+                User
+            </div>
+
+            <div
+                id="chatUserStatus"
+                class="chat-user-status"
+            >
+                Offline
+            </div>
+
+        </div>
+
+        <div class="chat-actions">
+
+            <button
+                id="chatVoiceBtn"
+                class="icon-btn"
+                title="Voice call"
+            >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"></path></svg>
+            </button>
+
+            <button
+                id="chatVideoBtn"
+                class="icon-btn"
+                title="Video call"
+            >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+            </button>
+
+            <div class="chat-actions-divider"></div>
+
+            <div class="chat-menu-wrap">
+
+                <button
+                    id="chatMenuBtn"
+                    class="icon-btn"
+                    title="More options"
+                >
+                    ⋮
+                </button>
+
+                <div
+                    id="chatDropdown"
+                    class="chat-dropdown"
+                >
+
+                    <button id="viewContactOption" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        View contact
+                    </button>
+
+                    <button id="muteChatOption" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"></path><path d="M18.63 13A17.89 17.89 0 0 1 18 8"></path><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"></path><path d="M18 8a6 6 0 0 0-9.33-5"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                        Mute notifications
+                    </button>
+
+                    <button id="chatWallpaperOption" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        Chat wallpaper
+                    </button>
+
+                    <div class="dropdown-sep"></div>
+
+                    <button id="trimChatOption" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-.87 12.14A2 2 0 0 1 16.14 20H7.86a2 2 0 0 1-1.99-1.86L5 6"></path><line x1="10" y1="11" x2="10" y2="16"></line><line x1="14" y1="11" x2="14" y2="16"></line></svg>
+                        Keep only last 20 messages
+                    </button>
+
+                    <button id="clearChatOption" type="button" class="danger">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                        Clear chat
+                    </button>
+
+                    <button id="deleteChatOption" type="button" class="danger">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        Delete conversation
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <div id="messages"></div>
+
+    <button
+        id="scrollBottomFab"
+        class="scroll-bottom-fab"
+        type="button"
+        title="Jump to latest"
+    >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <span id="scrollBottomUnread" class="unread-dot">0</span>
+    </button>
+
+    <div
+        id="typingIndicator"
+        class="typing"
+    >
+        <div class="typing-bubble">
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+        </div>
+    </div>
+
+
+    <div
+        id="replyBar"
+        class="reply-bar"
+    >
+
+        <div class="reply-bar-content">
+
+            <div class="reply-bar-title">
+                Replying
+            </div>
+
+            <div
+                id="replyText"
+                class="reply-bar-text"
+            ></div>
+
+        </div>
+
+        <button
+            id="cancelReply"
+            class="close"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <div
+        id="editBar"
+        class="reply-bar edit-bar"
+    >
+
+        <div class="reply-bar-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+        </div>
+
+        <div class="reply-bar-content">
+
+            <div class="reply-bar-title">
+                Edit message
+            </div>
+
+            <div
+                id="editText"
+                class="reply-bar-text"
+            ></div>
+
+        </div>
+
+        <button
+            id="cancelEdit"
+            class="close"
+            type="button"
+            aria-label="Cancel edit"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <div class="composer">
+
+        <button
+            id="attachBtn"
+            class="icon-btn composer-hide-recording"
+            title="Attach"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        </button>
+
+        <input
+            id="fileInput"
+            type="file"
+            accept="image/*,video/*,audio/*,.pdf,.txt,.zip,.doc,.docx"
+            class="hidden"
+        >
+
+        <div class="vn-pill">
+        <textarea
+            id="messageInput"
+            class="composer-hide-recording"
+            rows="1"
+            placeholder="Message..."
+        ></textarea>
+
+        <!--
+            Recording bar: swapped in for the textarea while a voice
+            note is being recorded (Instagram-style -- a live waveform
+            + timer instead of a static "Recording..." toast, plus an
+            explicit cancel so recording isn't only "stop = send").
+        -->
+        <div
+            id="voiceRecordBar"
+            class="voice-record-bar"
+            hidden
+        >
+            <button
+                id="voiceCancelBtn"
+                type="button"
+                class="voice-cancel-btn"
+                title="Cancel recording"
+                aria-label="Cancel recording"
+            >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            </button>
+
+            <span class="voice-record-dot" aria-hidden="true"></span>
+
+            <span id="voiceRecordTime" class="voice-record-time">0:00</span>
+
+            <canvas id="voiceRecordWave" class="voice-record-wave" width="200" height="32"></canvas>
+        </div>
+
+        <button
+            id="emojiBtn"
+            class="icon-btn composer-hide-recording"
+            title="Emoji"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+        </button>
+
+        <button
+            id="voiceBtn"
+            class="icon-btn"
+            title="Record voice message"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
+
+        </div>
+        <button
+            id="sendBtn"
+            class="send-btn composer-hide-recording"
+            title="Send"
+        >
+            <svg class="icon icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            <svg class="icon icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     WEBRTC CALL OVERLAY
+====================================================== -->
+
+<section id="callView">
+
+    <video
+        id="remoteVideo"
+        class="call-remote-video hidden-video"
+        autoplay
+        playsinline
+    ></video>
+
+    <video
+        id="localVideo"
+        class="call-local-video hidden-video"
+        autoplay
+        playsinline
+        muted
+    ></video>
+
+    <div
+        id="callInfo"
+        class="call-info"
+    >
+
+        <div
+            id="callAvatarBig"
+            class="call-avatar-big"
+        >
+            V
+        </div>
+
+        <div
+            id="callPeerName"
+            class="call-peer-name"
+        >
+            User
+        </div>
+
+        <div
+            id="callStatusText"
+            class="call-status-text"
+        >
+            <span class="call-status-dot"></span>
+            <span id="callStatusLabel">Calling...</span>
+        </div>
+
+    </div>
+
+    <div
+        id="callIncomingActions"
+        class="call-incoming-actions hidden"
+    >
+
+        <button
+            id="declineCallBtn"
+            class="call-ctrl-btn decline-call"
+            title="Decline"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.33a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+
+        <button
+            id="acceptCallBtn"
+            class="call-ctrl-btn accept-call"
+            title="Accept"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"></path></svg>
+        </button>
+
+    </div>
+
+    <div
+        id="callControls"
+        class="call-controls hidden"
+    >
+
+        <button
+            id="toggleMuteBtn"
+            class="call-ctrl-btn"
+            title="Mute"
+        >
+            <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            <svg class="icon icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
+
+        <button
+            id="toggleCameraBtn"
+            class="call-ctrl-btn"
+            title="Camera"
+        >
+            <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+            <svg class="icon icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+
+        <button
+            id="switchCameraBtn"
+            class="call-ctrl-btn"
+            title="Flip camera"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
+
+        <button
+            id="toggleSpeakerBtn"
+            class="call-ctrl-btn active-toggle"
+            title="Speaker"
+        >
+            <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg class="icon icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+
+        <button
+            id="endCallBtn"
+            class="call-ctrl-btn end-call"
+            title="End call"
+        >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.33a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     AI COMPILER MODAL
+====================================================== -->
+
+<div
+    id="aiCompilerModal"
+    class="modal"
+>
+
+    <div class="modal-card ai-compiler-card">
+
+        <div class="modal-header">
+
+            <div class="modal-title">
+                Compiler
+            </div>
+
+            <button
+                class="close"
+                id="closeAiCompilerModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="ai-compiler-toolbar">
+
+            <select id="aiCompilerLanguage" aria-label="Programming language" class="ai-compiler-lang-select">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+            </select>
+
+            <button id="aiCompilerRunBtn" class="ai-compiler-run-btn">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                Run
+            </button>
+
+        </div>
+
+        <textarea
+            id="aiCompilerCode"
+            class="ai-compiler-editor"
+            spellcheck="false"
+            placeholder="Write or paste JavaScript / Python code here..."
+        ></textarea>
+
+        <div class="ai-compiler-output-label">Output</div>
+
+        <pre id="aiCompilerOutput" class="ai-compiler-output"></pre>
+
+        <div class="page-subtitle ai-compiler-note">
+            Runs fully on your device -- JavaScript and Python only. Python loads a runtime on first use.
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     AI CHAT HISTORY MODAL
+====================================================== -->
+
+<div
+    id="aiHistoryModal"
+    class="modal"
+>
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div class="modal-title">
+                AI chat history
+            </div>
+
+            <button
+                class="close"
+                id="closeAiHistoryModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="page-subtitle" style="margin:-6px 0 12px;">
+            Stored only on this device, not sent anywhere except your questions themselves.
+        </div>
+
+        <div
+            id="aiHistoryList"
+            class="list"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     PROFILE MODAL
+====================================================== -->
+
+<div
+    id="profileModal"
+    class="modal"
+>
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div class="modal-title">
+                Edit profile
+            </div>
+
+            <button
+                class="close"
+                id="closeProfileModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="field">
+
+            <label for="signupDisplayName">Display name</label>
+
+            <input
+                id="editDisplayName" aria-label="Display name"
+                maxlength="50"
+            >
+
+        </div>
+
+        <div class="field">
+
+            <label>Bio</label>
+
+            <textarea
+                id="editBio" aria-label="Bio"
+                rows="3"
+                maxlength="160"
+            ></textarea>
+
+        </div>
+
+        <div class="field">
+
+            <label>Avatar image</label>
+
+            <input
+                id="avatarInput"
+                type="file"
+                accept="image/*"
+            >
+
+        </div>
+
+        <button
+            id="saveProfileBtn"
+            class="primary-btn"
+        >
+            Save profile
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     CHAT WALLPAPER MODAL
+====================================================== -->
+
+<div
+    id="chatWallpaperModal"
+    class="modal"
+>
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div class="modal-title">
+                Chat wallpaper
+            </div>
+
+            <button
+                class="close"
+                id="closeChatWallpaperModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div
+            id="chatWallpaperSwatches"
+            class="wallpaper-swatches"
+        ></div>
+
+        <label
+            id="chatWallpaperUploadLabel"
+            class="auth-tab"
+            style="display:block; text-align:center; margin-top:12px; cursor:pointer;"
+        >
+            Upload a photo
+            <input
+                id="chatWallpaperUpload"
+                type="file"
+                accept="image/*"
+                class="hidden"
+            >
+        </label>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     GLOBAL SEARCH MODAL
+====================================================== -->
+
+<div
+    id="searchModal"
+    class="modal"
+>
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div class="modal-title">
+                Search messages
+            </div>
+
+            <button
+                class="close"
+                id="closeSearchModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="search-box" style="margin:0 0 12px;">
+
+            <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+
+            <input
+                id="globalSearchInput"
+                type="search"
+                aria-label="Search message text"
+                placeholder="Search message text..."
+            >
+
+        </div>
+
+        <div
+            id="searchResults"
+            class="list"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     SHARE TARGET (share into VNmessenger from other apps --
+     gallery photos, links, etc., the same way WhatsApp shows
+     up in the OS share sheet)
+====================================================== -->
+
+<div
+    id="shareTargetModal"
+    class="modal"
+>
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div class="modal-title">
+                Share to VNmessenger
+            </div>
+
+            <button
+                class="close"
+                id="closeShareTargetModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div
+            id="shareTargetPreview"
+            class="share-target-preview"
+        ></div>
+
+        <div class="search-box" style="margin:0 0 12px;">
+
+            <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+
+            <input
+                id="shareTargetSearchInput"
+                type="search"
+                aria-label="Search conversations to share into"
+                placeholder="Search chats..."
+            >
+
+        </div>
+
+        <div
+            id="shareTargetList"
+            class="list"
+        ></div>
+
+        <div
+            id="shareTargetSendBar"
+            class="share-target-send-bar hidden"
+        >
+            <button
+                id="shareTargetSendBtn"
+                class="primary-btn"
+            >
+                Send
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+<!-- ======================================================
+     CONTACT INFO MODAL
+====================================================== -->
+
+<div
+    id="contactInfoModal"
+    class="modal"
+    aria-hidden="true"
+>
+
+    <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contactInfoTitle"
+    >
+
+        <div class="contact-info-card">
+
+            <div class="modal-header">
+
+                <div
+                    class="modal-title"
+                    id="contactInfoTitle"
+                >
+                    Contact info
+                </div>
+
+                <button
+                    class="close"
+                    id="closeContactInfoModal"
+                    type="button"
+                    aria-label="Close contact information"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div class="contact-info-profile">
+
+                <div
+                    id="contactInfoAvatar"
+                    class="contact-info-avatar"
+                ></div>
+
+                <div
+                    id="contactInfoName"
+                    class="contact-info-name"
+                ></div>
+
+                <div
+                    id="contactInfoUsername"
+                    class="contact-info-username"
+                ></div>
+
+                <div
+                    id="contactInfoStatus"
+                    class="contact-info-status"
+                ></div>
+
+            </div>
+
+            <div class="contact-info-section">
+
+                <div class="contact-info-label">
+                    Bio
+                </div>
+
+                <div
+                    id="contactInfoBio"
+                    class="contact-info-bio"
+                ></div>
+
+            </div>
+
+            <div class="contact-info-actions">
+
+                <button
+                    id="contactInfoVoiceBtn"
+                    type="button"
+                >
+                    Voice call
+                </button>
+
+                <button
+                    id="contactInfoVideoBtn"
+                    type="button"
+                >
+                    Video call
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     TOAST
+====================================================== -->
+
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+
+<!-- ======================================================
+     IMAGE LIGHTBOX
+====================================================== -->
+
+<div id="imageLightbox" class="lightbox">
+    <button id="lightboxClose" class="lightbox-close" type="button">×</button>
+    <img id="lightboxImage" src="" alt="">
+    <button id="lightboxAnnotate" class="lightbox-annotate" type="button">Annotate &amp; send</button>
+</div>
+
+<script defer src="js/vn-perf.js"></script>
+<script defer src="js/vn-smooth.js"></script>
+<script defer src="js/vn-turbo.js"></script>
+<script defer src="js/vn-v81.js"></script>
+<script defer src="js/vn-recover.js"></script>
+<script defer src="js/vn-back.js"></script>
+<script defer src="js/vn-v34.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+/* S1 (plan75): if the Supabase library has not arrived after 3 s, or failed, say so at once with a Reload button. js/vn-boot-guard.js calls this too. */
+(function(){
+  function card(){
+    if(document.getElementById("vnBootCard"))return;
+    var c=document.createElement("div");c.id="vnBootCard";c.setAttribute("role","alert");
+    c.style.cssText="position:fixed;inset:0;z-index:var(--z-sheet-top,99998);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0f1115;color:#fff;font:16px/1.4 system-ui,sans-serif";
+    var p=document.createElement("p");p.textContent="Can\u2019t load VNmessenger\u2019s connection library. Check your internet, then reload.";
+    var b=document.createElement("button");b.type="button";b.className="vn40-auth-retry";b.textContent="Reload";b.style.cssText="min-height:44px;padding:0 22px;border-radius:12px;border:1px solid #888;background:transparent;color:inherit;font:inherit;font-weight:600";b.onclick=function(){location.reload()};
+    c.appendChild(p);c.appendChild(b);(document.body||document.documentElement).appendChild(c);
+  }
+  window.__vnBootCard=card;
+  setTimeout(function(){if(!window.supabase)card()},3000);
+})();
+</script>
+<script defer src="js/vn-boot-guard.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/upgrade.js"></script>
+<script defer src="js/vn-v56.js"></script>
+<script defer src="js/vn-v57.js"></script>
+<script defer src="js/vn-v2.js"></script>
+<script defer src="js/vn-v3.js"></script>
+<script defer src="js/vn-v4.js"></script>
+<script defer src="js/vn-v5.js"></script>
+<script defer src="js/vn-v6.js"></script>
+<script defer src="js/vn-stable.js"></script>
+<script defer src="js/vn-features.js"></script>
+<script defer src="js/vn-v40.js"></script>
+<script defer src="js/vn-i18n.js"></script>
+<script defer src="js/vn-v61.js"></script>
+<script defer src="js/vn-v62.js"></script>
+<script defer src="js/vn-v63-c.js"></script>
+<script defer src="js/vn-v63.js"></script>
+<script defer src="js/vn-v63-install.js"></script>
+<script defer src="js/vn-v63-media.js"></script>
+<script defer src="js/vn-v63-reliability.js"></script>
+<script defer src="js/vn-v64.js"></script>
+<script defer src="js/vn-v63-passkey.js"></script>
+<script defer src="js/vn-v47-ios.js"></script>
+<script defer src="js/vn-v49-experience.js"></script>
+<script defer src="js/vn-context.js"></script>
+<script defer src="js/vn-nothing.js"></script>
+<script defer src="js/vn-extras135.js"></script>
+<script defer src="js/vn-presence137.js"></script>
+<script defer src="js/vn-batch139.js"></script>
+<script defer src="js/vn-batch140.js"></script>
+<script defer src="js/vn-batch141.js"></script>
+<script defer src="js/vn-batch142.js"></script>
+<script defer src="js/vn-batch143.js"></script>
+<script defer src="js/vn-batch143c.js"></script>
+<script defer src="js/vn-batch143b.js"></script>
+<script defer src="js/vn-android-fcm.js"></script>
+<script defer src="js/vn-android-media.js"></script>
+<script defer src="js/vn-voice-status.js"></script>
+<script defer src="js/vn-music-stats.js"></script>
+<script defer src="js/vn-achievements146.js"></script>
+<script defer src="js/vn-call-wa.js"></script>
+<script defer src="js/vn-home144.js"></script>
+<script defer src="js/vn-reel-rec.js"></script>
+<script defer src="js/vn-reels-feed.js"></script>
+<script defer src="js/vn-whatsapp.js"></script>
+<script defer src="js/vn-reels.js"></script>
+<script>
+/* v39.2: the heavy feature layers (Together, Music, Stories, Settings extras...) load right after the chat list is up, in the same order as before. */
+(function(){
+  var L=["js/vn-v42.js", "js/vn-bubble-style.js", "js/vn-together.js", "js/vn-call-log.js", "js/vn-v39.js", "js/vn-standards.js", "js/vn-settings.js", "js/vn-pro.js", "js/vn-pro-ui.js", "js/vn-smart.js", "js/vn-v43-fx.js", "js/vn-v12.js", "js/vn-chat-pack.js", "js/vn-v13.js", "js/vn-v14.js", "js/vn-v15.js", "js/vn-stories.js", "js/vn-v27.js", "js/vn-v28.js", "js/vn-sync.js", "js/vn-ytm.js", "js/vn-saavn.js", "js/vn-music-core.js", "js/vn-play-guard.js", "js/vn-taste.js", "js/vn-instagram.js", "js/vn-greet.js", "js/vn-music-reco.js", "js/vn-music-ui.js", "js/vn-scroll-queue.js", "js/vn-music135.js", "js/vn-vibe155.js", "js/vn-cover-theme.js", "js/vn-v30.js", "js/vn-v31.js", "js/vn-v35.js", "js/vn-v36.js", "js/vn-face.js", "js/vn-jarvis-core.js", "js/vn-jarvis.js", "js/vn-ai-gateway.js", "js/vn-glass.js", "js/vn-v41-ai.js", "js/vn-v41-notif.js", "js/vn-v44.js", "js/vn-v50.js", "js/vn-v51.js", "js/vn-v54.js", "js/vn-v58.js", "js/vn-v60.js", "js/vn-conn-strip.js", "js/vn-yt-login.js", "js/vn-chat-sync.js", "js/vn-v80.js", "js/vn-colosseum.js", "js/vn-chat-extras.js", "js/vn-support.js", "js/vn-data-meter.js", "js/vn-selftest.js", "js/vn-profiles.js", "js/vn-apologies.js", "js/vn-popup-touch.js", "js/vn-theme-schedule.js", "js/vn-v120.js", "js/vn-catalog.js", "js/vn-pro-reco.js"];
+  /* S3/S6 (plan75): the tab bar and settings are built by the critical scripts above, before first idle. The rest loads in GROUPS of
+     about 11 files with an idle callback between groups, so no single long task blocks taps right after load. Order is unchanged. */
+  var ric=window.requestIdleCallback||function(f){setTimeout(f,60)};
+  function load(src,cb){var s=document.createElement("script");s.src=src;s.async=false;if(cb){s.onload=s.onerror=cb}document.body.appendChild(s)}
+  function go(){
+    if(window.__vnLazy)return;window.__vnLazy=1;
+    if(window.__vnSafe){window.__vnLazyReady=true;try{document.dispatchEvent(new Event("vn:lazy-ready"))}catch(e){}return}   /* F3: safe mode loads no feature scripts */
+    var groups=[],size=Math.ceil(L.length/4);
+    for(var i=0;i<L.length;i+=size)groups.push(L.slice(i,i+size));
+    (function next(n){
+      if(n>=groups.length){load("js/vn-lazy-done.js");return}
+      var g=groups[n],left=g.length;
+      g.forEach(function(src){load(src,function(){if(--left===0)ric(function(){next(n+1)},{timeout:30})})});
+    })(0);
+  }
+  function idle(){(window.requestIdleCallback||function(f){setTimeout(f,120)})(go,{timeout:700})}
+  if(document.readyState==="complete")idle();else window.addEventListener("load",idle,{once:true});
+})();
+</script>
+</body>
+</html>

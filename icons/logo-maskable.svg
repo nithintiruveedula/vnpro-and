@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">VNmessenger</title>
+  <desc id="desc">A white conversation bubble on a blue-to-violet gradient.</desc>
+  <defs>
+    <linearGradient id="vnGradient" x1="54" y1="42" x2="454" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#168bff"/>
+      <stop offset="0.52" stop-color="#5272ff"/>
+      <stop offset="1" stop-color="#9c4dff"/>
+    </linearGradient>
+    <radialGradient id="vnGlow" cx="0" cy="0" r="1" gradientTransform="matrix(360 280 -230 296 110 64)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vnLine" x1="171" y1="193" x2="344" y2="318" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#72ddff"/>
+      <stop offset="1" stop-color="#b6a4ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#vnGradient)"/>
+  <rect width="512" height="512" fill="url(#vnGlow)"/>
+  <path d="M153 145h206c25 0 45 20 45 45v117c0 25-20 45-45 45H251l-61 49c-11 9-27 1-27-13v-36c-31-2-55-21-55-52V190c0-25 20-45 45-45Z" fill="#fff"/>
+  <path d="M183 216h146M183 263h107" stroke="url(#vnLine)" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="351" cy="310" r="12" fill="#63d9ff"/>
+</svg>

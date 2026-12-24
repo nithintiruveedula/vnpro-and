@@ -1,0 +1,24 @@
+plugins {
+    id 'com.android.application'
+}
+
+def appStartUrl = providers.gradleProperty('appStartUrl')
+        .getOrElse('https://vnmax.vercel.app/')
+
+android {
+    namespace 'com.vnpro.vnmessenger'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.vnpro.vnmessenger'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'APP_START_URL', "\"${appStartUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}

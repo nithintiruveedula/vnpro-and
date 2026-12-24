@@ -1,0 +1,97 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=(self), payment=(), usb=(), bluetooth=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'sha256-lMwLfk6GnfIPFqwUy1RH/ZSqX+kxQhRJJp7BrTmG7Zc=' 'sha256-Yha8mCqXlpQA3SHXbRoKnZ/WKsNJkE5cZ50yIT5dY+4=' 'sha256-cTsbiDNvhtYcRM99y42SstD3i5q2RBCaLKzlNYwnAd8=' 'sha256-av4VrQlnKGRrKbhqZLuX273C4vg9Md3j62P2vaj5vuo=' 'sha256-ZIsCY/1Eeu4DjE2rI6g2jeCIZq/M8zYZ6HaCygEV1hM=' 'sha256-ZToh5y7hs4UvBO5q6kN/JiZMFecR8ZM+iSAiXbsNFVw=' 'sha256-IqkOdfmqQpJhMsHO/71OaThnN9at+8UpCgDbHdhlnfs=' https://cdn.jsdelivr.net https://www.youtube.com; connect-src 'self' https: wss:; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/css/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/icons/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/sv/a/:path*",
+      "destination": "https://saavn.dev/:path*"
+    },
+    {
+      "source": "/sv/b/:path*",
+      "destination": "https://jiosaavn-api-privatecvc2.vercel.app/:path*"
+    },
+    {
+      "source": "/sv/c/:path*",
+      "destination": "https://jio.shnwaz.dev/:path*"
+    }
+  ]
+}

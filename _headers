@@ -1,0 +1,19 @@
+# Security + caching headers for Netlify / Cloudflare Pages (GitHub Pages ignores this file).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=(self), payment=(), usb=(), bluetooth=()
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-lMwLfk6GnfIPFqwUy1RH/ZSqX+kxQhRJJp7BrTmG7Zc=' 'sha256-Yha8mCqXlpQA3SHXbRoKnZ/WKsNJkE5cZ50yIT5dY+4=' 'sha256-cTsbiDNvhtYcRM99y42SstD3i5q2RBCaLKzlNYwnAd8=' 'sha256-av4VrQlnKGRrKbhqZLuX273C4vg9Md3j62P2vaj5vuo=' 'sha256-ZIsCY/1Eeu4DjE2rI6g2jeCIZq/M8zYZ6HaCygEV1hM=' 'sha256-ZToh5y7hs4UvBO5q6kN/JiZMFecR8ZM+iSAiXbsNFVw=' 'sha256-IqkOdfmqQpJhMsHO/71OaThnN9at+8UpCgDbHdhlnfs=' https://cdn.jsdelivr.net https://www.youtube.com; connect-src 'self' https: wss:; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/icons/*
+  Cache-Control: public, max-age=86400

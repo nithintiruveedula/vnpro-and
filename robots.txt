@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /supabase/
+Disallow: /docs/
+Disallow: /tests/
+Disallow: /tools/
