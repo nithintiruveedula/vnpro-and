@@ -1,5 +1,5 @@
-/* v144 - Android app only: registers this phone for native push (FCM), opens the right chat/call when a notification is tapped,
-   and asks once for the three phone settings that make calls ring reliably. Does nothing in a normal browser. */
+/* Android app only: registers this phone for native push (FCM), opens the right chat/call when a notification is tapped,
+   and checks the phone settings needed for calls to ring reliably. Does nothing in a normal browser. */
 (function () {
   'use strict';
   var W = window, P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.VNFcm;
@@ -16,7 +16,7 @@
     if (busy) return; var c = sb(), u = me();
     if (!c || !u || !u.id) { if (tries++ < 40) setTimeout(register, 3000); return; }
     busy = true;
-    P.requestNotifications().catch(function () {}).then(function () { return P.getToken(); }).then(function (t) {
+    P.getToken().then(function (t) {
       var key = u.id + ':' + t.token;
       if (sget(LS) === key) { busy = false; setup(); return; }
       return c.rpc('vn_register_fcm_token', { p_token: t.token, p_label: t.device || 'Android' }).then(function (r) {
@@ -35,24 +35,50 @@
     }).catch(function () {});
   }
   W.addEventListener('vnlaunch', launch);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { launch(); } });
+  W.addEventListener('vnfcm-token-refresh', function () {
+    tries = 0;
+    register();
+  });
 
   /* --- one-time help card for the settings Android needs for ringing calls --- */
+  var setupBusy = false;
   function setup() {
-    if (sget('vn_fcm_setup_done') === '1') return;
+    if (sget('vn_fcm_setup_done') === '1' || setupBusy) return;
+    setupBusy = true;
     P.status().then(function (s) {
-      if (s.notifications && s.fullScreen && s.battery) { sset('vn_fcm_setup_done', '1'); return; }
-      if (document.getElementById('vnFcmCard')) return;
+      var existing = document.getElementById('vnFcmCard');
+      if (s.notifications && s.messageChannel !== false && s.callChannel !== false &&
+          s.fullScreen && s.battery && !s.backgroundRestricted) {
+        if (existing) existing.remove();
+        sset('vn_fcm_setup_done', '1');
+        setupBusy = false;
+        return;
+      }
+      if (existing) existing.remove();
       var d = document.createElement('div'); d.id = 'vnFcmCard';
       d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:8990;background:#1c1c1e;color:#fff;border-radius:14px;padding:14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';
       d.innerHTML = '<b>Make calls ring reliably</b><div style="margin:6px 0 10px;opacity:.85">Allow these on your phone so calls ring on the lock screen even when the app is closed.</div>';
       function btn(label, fn) { var b = document.createElement('button'); b.textContent = label; b.style.cssText = 'margin:0 8px 8px 0;padding:8px 12px;border:0;border-radius:10px;background:#0a84ff;color:#fff;font:inherit'; b.onclick = fn; d.appendChild(b); }
-      if (!s.notifications) btn('Allow notifications', function () { P.requestNotifications(); });
+      if (!s.notifications) {
+        btn('Allow notifications', function () { P.requestNotifications().then(setup).catch(function () {}); });
+      } else if (s.messageChannel === false || s.callChannel === false) {
+        btn('Notification settings', function () {
+          if (P.openNotificationSettings) P.openNotificationSettings();
+          else P.requestNotifications();
+        });
+      }
       if (!s.fullScreen) btn('Allow full-screen calls', function () { P.openFullScreenSettings(); });
-      if (!s.battery) btn('No battery limits', function () { P.requestBattery(); });
+      if (!s.battery) btn('Allow unrestricted battery', function () { P.requestBattery(); });
+      if (!s.battery || s.backgroundRestricted) {
+        btn('Battery settings', function () {
+          if (P.openBatterySettings) P.openBatterySettings();
+          else P.requestBattery();
+        });
+      }
       btn('Done', function () { sset('vn_fcm_setup_done', '1'); d.remove(); });
       document.body.appendChild(d);
-    }).catch(function () {});
+      setupBusy = false;
+    }).catch(function () { setupBusy = false; });
   }
 
 
@@ -68,6 +94,16 @@
     };
   };
   hookSignOut.n = 0; hookSignOut();
+  function onResume() {
+    if (document.hidden) return;
+    tries = 0;
+    launch();
+    setup();
+    register();
+  }
+  document.addEventListener('visibilitychange', onResume);
+  W.addEventListener('pageshow', onResume);
+  W.addEventListener('focus', onResume);
   register(); launch();
   W.vnAndroidPushSetup = function () { sset('vn_fcm_setup_done', '0'); setup(); };   /* call from the console / a settings row to show the card again */
 })();

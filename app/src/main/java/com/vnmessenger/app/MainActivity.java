@@ -6,6 +6,9 @@ import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.app.ActivityManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -48,9 +51,11 @@ public final class MainActivity extends Activity {
     private static final String PREFERENCES = "vn_android";
     private static final String PREF_LAUNCH_URL = "launch_url";
     private static final String PREF_MEDIA_ACTION = "media_action";
+    private static final String PREF_NOTIFICATION_PROMPTED = "notification_prompted";
     private static final Uri APP_URL = Uri.parse(BuildConfig.APP_START_URL);
 
     private static volatile boolean inForeground;
+    private static volatile MainActivity visibleActivity;
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
     private PermissionRequest pendingWebPermissionRequest;
@@ -242,6 +247,16 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
+            android.content.SharedPreferences preferences =
+                    getSharedPreferences(PREFERENCES, MODE_PRIVATE);
+            if (preferences.getBoolean(PREF_NOTIFICATION_PROMPTED, false)
+                    && !shouldShowRequestPermissionRationale(
+                    android.Manifest.permission.POST_NOTIFICATIONS)) {
+                openNotificationSettings();
+                completeBridgeCall(callbackId, true, notificationStatus());
+                return;
+            }
+            preferences.edit().putBoolean(PREF_NOTIFICATION_PROMPTED, true).apply();
             pendingNotificationCallbackId = callbackId;
             requestPermissions(
                     new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
@@ -256,8 +271,23 @@ public final class MainActivity extends Activity {
 
     private JSONObject notificationStatus() {
         JSONObject result = new JSONObject();
+        NotificationManager manager =
+                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        boolean enabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
+        boolean messagesEnabled = enabled;
+        boolean callsEnabled = enabled;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager != null) {
+            NotificationChannel messages = manager.getNotificationChannel("messages");
+            NotificationChannel calls = manager.getNotificationChannel("calls");
+            messagesEnabled &= messages != null
+                    && messages.getImportance() != NotificationManager.IMPORTANCE_NONE;
+            callsEnabled &= calls != null
+                    && calls.getImportance() != NotificationManager.IMPORTANCE_NONE;
+        }
         try {
-            result.put("enabled", NotificationManagerCompat.from(this).areNotificationsEnabled());
+            result.put("enabled", enabled);
+            result.put("messages", messagesEnabled);
+            result.put("calls", callsEnabled);
         } catch (JSONException exception) {
             throw new IllegalStateException(exception);
         }
@@ -268,15 +298,26 @@ public final class MainActivity extends Activity {
         JSONObject result = new JSONObject();
         boolean fullScreen = true;
         if (Build.VERSION.SDK_INT >= 34) {
-            android.app.NotificationManager manager =
-                    (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            fullScreen = manager != null && manager.canUseFullScreenIntent();
+            NotificationManager notificationManager =
+                    (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            fullScreen = notificationManager != null && notificationManager.canUseFullScreenIntent();
         }
         PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+        ActivityManager activityManager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        boolean backgroundRestricted = Build.VERSION.SDK_INT >= 28
+                && activityManager != null
+                && activityManager.isBackgroundRestricted();
+        JSONObject notifications = notificationStatus();
         try {
-            result.put("notifications", NotificationManagerCompat.from(this).areNotificationsEnabled());
+            result.put("notifications", notifications.optBoolean("enabled", false));
+            result.put("messageChannel", notifications.optBoolean("messages", false));
+            result.put("callChannel", notifications.optBoolean("calls", false));
             result.put("fullScreen", fullScreen);
-            result.put("battery", powerManager != null && powerManager.isIgnoringBatteryOptimizations(getPackageName()));
+            boolean batteryExempt = powerManager != null
+                    && powerManager.isIgnoringBatteryOptimizations(getPackageName());
+            result.put("battery", batteryExempt && !backgroundRestricted);
+            result.put("batteryOptimizationExempt", batteryExempt);
+            result.put("backgroundRestricted", backgroundRestricted);
         } catch (JSONException exception) {
             throw new IllegalStateException(exception);
         }
@@ -298,10 +339,17 @@ public final class MainActivity extends Activity {
             settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
         }
-        startActivity(settings);
+        try {
+            startActivity(settings);
+        } catch (ActivityNotFoundException exception) {
+            openNotificationSettings();
+        }
     }
 
     private void requestBatteryOptimizationExemption() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return;
+        }
         PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         if (powerManager != null && powerManager.isIgnoringBatteryOptimizations(getPackageName())) {
             return;
@@ -310,6 +358,17 @@ public final class MainActivity extends Activity {
             startActivity(new Intent(
                     Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                     Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException | SecurityException exception) {
+            openBatterySettings();
+        }
+    }
+
+    private void openBatterySettings() {
+        Intent appSettings = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName()));
+        try {
+            startActivity(appSettings);
         } catch (ActivityNotFoundException exception) {
             startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
         }
@@ -483,12 +542,16 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         inForeground = true;
+        visibleActivity = this;
         dispatchPendingActions();
     }
 
     @Override
     protected void onPause() {
         inForeground = false;
+        if (visibleActivity == this) {
+            visibleActivity = null;
+        }
         super.onPause();
     }
 
@@ -510,6 +573,18 @@ public final class MainActivity extends Activity {
 
     public static boolean isInForeground() {
         return inForeground;
+    }
+
+    static void notifyFcmTokenChanged() {
+        MainActivity activity = visibleActivity;
+        if (activity == null || activity.webView == null) return;
+        activity.runOnUiThread(() -> {
+            if (activity.webView != null) {
+                activity.webView.evaluateJavascript(
+                        "window.dispatchEvent(new Event('vnfcm-token-refresh'));",
+                        null);
+            }
+        });
     }
 
     @Override
@@ -615,6 +690,14 @@ public final class MainActivity extends Activity {
                 break;
             case "openFullScreenSettings":
                 openFullScreenSettings();
+                completeBridgeCall(callbackId, true, new JSONObject());
+                break;
+            case "openNotificationSettings":
+                openNotificationSettings();
+                completeBridgeCall(callbackId, true, new JSONObject());
+                break;
+            case "openBatterySettings":
+                openBatterySettings();
                 completeBridgeCall(callbackId, true, new JSONObject());
                 break;
             case "requestBattery":

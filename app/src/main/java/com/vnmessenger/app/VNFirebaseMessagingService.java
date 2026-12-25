@@ -17,9 +17,22 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 import java.util.Map;
+import java.util.UUID;
 
 public final class VNFirebaseMessagingService extends FirebaseMessagingService {
     public static final String EXTRA_LAUNCH_URL = "vn_launch_url";
+    private static final String PREFERENCES = "vn_android";
+    private static final String PREF_FCM_TOKEN = "fcm_token";
+
+    @Override
+    public void onNewToken(String token) {
+        super.onNewToken(token);
+        getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                .edit()
+                .putString(PREF_FCM_TOKEN, token)
+                .apply();
+        MainActivity.notifyFcmTokenChanged();
+    }
 
     @Override
     public void onCreate() {
@@ -71,23 +84,31 @@ public final class VNFirebaseMessagingService extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(RemoteMessage message) {
         Map<String, String> data = message.getData();
-        if (data.isEmpty() || MainActivity.isInForeground()) return;
+        RemoteMessage.Notification fcmNotification = message.getNotification();
+        if (data.isEmpty() && fcmNotification == null) return;
+        if (MainActivity.isInForeground()) return;
 
         ensureChannels(this);
-        boolean isCall = "true".equalsIgnoreCase(data.get("isCall"));
+        boolean isCall = isTrue(data.get("isCall"))
+                || "call".equalsIgnoreCase(data.get("type"))
+                || "call".equalsIgnoreCase(data.get("kind"))
+                || "calls".equalsIgnoreCase(data.get("channel"));
         String channel = data.get("channel");
         if (!isKnownChannel(channel)) channel = isCall ? "calls" : "messages";
         String url = safeLaunchUrl(data);
-        String tag = data.get("tag");
-        if (tag == null || tag.isEmpty()) tag = "vn";
-        int notificationId = tag.hashCode();
+        String notificationTag = notificationTag(message, data);
+        int notificationId = notificationTag.hashCode();
         int requestCode = notificationId & 0x7fffffff;
         PendingIntent open = openApp(url, requestCode);
+        String title = nonEmpty(data.get("title"),
+                nonEmpty(fcmNotification == null ? null : fcmNotification.getTitle(), "VNmessenger"));
+        String body = nonEmpty(data.get("body"),
+                nonEmpty(fcmNotification == null ? null : fcmNotification.getBody(), ""));
 
         NotificationCompat.Builder notification = new NotificationCompat.Builder(this, channel)
                 .setSmallIcon(R.drawable.ic_stat_music)
-                .setContentTitle(nonEmpty(data.get("title"), "VNmessenger"))
-                .setContentText(nonEmpty(data.get("body"), ""))
+                .setContentTitle(title)
+                .setContentText(body)
                 .setAutoCancel(!isCall)
                 .setContentIntent(open)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -104,10 +125,32 @@ public final class VNFirebaseMessagingService extends FirebaseMessagingService {
                     .addAction(0, "Decline", openApp(declineUrl, requestCode ^ 0x5a5a));
             Notification callNotification = notification.build();
             callNotification.flags |= Notification.FLAG_INSISTENT;
-            getManager().notify(notificationId, callNotification);
+            getManager().notify(notificationTag, notificationId, callNotification);
         } else {
-            getManager().notify(notificationId, notification.build());
+            getManager().notify(notificationTag, notificationId, notification.build());
         }
+    }
+
+    private String notificationTag(RemoteMessage message, Map<String, String> data) {
+        String tag = firstNonEmpty(
+                data.get("tag"),
+                data.get("notification_id"),
+                data.get("message_id"),
+                message.getMessageId());
+        if (tag == null && isTrue(data.get("isCall"))) tag = data.get("call_id");
+        if (tag != null) return tag;
+        return "push-" + UUID.randomUUID();
+    }
+
+    private String firstNonEmpty(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isEmpty()) return value;
+        }
+        return null;
+    }
+
+    private boolean isTrue(String value) {
+        return "true".equalsIgnoreCase(value) || "1".equals(value);
     }
 
     private NotificationManager getManager() {

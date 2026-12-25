@@ -81,7 +81,9 @@
       getLaunch: () => invoke('getLaunch'),
       status: () => invoke('status'),
       openFullScreenSettings: () => invoke('openFullScreenSettings'),
-      requestBattery: () => invoke('requestBattery')
+      requestBattery: () => invoke('requestBattery'),
+      openNotificationSettings: () => invoke('openNotificationSettings'),
+      openBatterySettings: () => invoke('openBatterySettings')
     },
     ForegroundService: {
       startForegroundService: options => invoke('startForegroundService', options),

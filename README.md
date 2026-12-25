@@ -4,7 +4,7 @@ VNmessenger is a mobile-first chat and media web app with an Android APK wrapper
 
 The APK needs an internet connection. Its Android shell bridges the web app to Firebase Cloud Messaging, Android notification permissions, and a native foreground media service. Music playback has lock-screen controls and a persistent media notification; active Together sessions have a separate ongoing notification with playback controls.
 
-Push delivery requires the Firebase Android config in the GitHub Actions secret `GOOGLE_SERVICES_JSON`. The backend must also have the Firebase service-account credential configured as `FCM_SERVICE_ACCOUNT` in Supabase; never commit either credential. Notification permission must be granted on Android 13 and later. Full-screen call alerts and exemption from battery optimization depend on user and device settings.
+Push delivery requires the Firebase Android config in the GitHub Actions secret `GOOGLE_SERVICES_JSON`. The backend must also have the Firebase service-account credential configured as `FCM_SERVICE_ACCOUNT` in Supabase; never commit either credential. Notification permission must be granted on Android 13 and later, and notification channels must remain enabled in Android settings. The app offers the system battery-optimization exemption prompt and a shortcut to its Android app settings; only the user can choose **Unrestricted** battery use, and OEM power managers may have separate controls.
 
 Android foreground services can keep the app process available, but cannot override Android device policies or source restrictions: some manufacturers still limit background work, and YouTube playback is restricted by YouTube itself.
 
