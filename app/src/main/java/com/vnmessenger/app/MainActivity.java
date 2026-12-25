@@ -45,20 +45,23 @@ import java.util.List;
 import java.util.Set;
 
 public final class MainActivity extends Activity {
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 3;
     private static final int REQUEST_MEDIA_PERMISSIONS = 1;
     private static final int REQUEST_FILE_CHOOSER = 2;
-    private static final int REQUEST_NOTIFICATION_PERMISSION = 3;
     private static final String PREFERENCES = "vn_android";
     private static final String PREF_LAUNCH_URL = "launch_url";
     private static final String PREF_MEDIA_ACTION = "media_action";
     private static final String PREF_NOTIFICATION_PROMPTED = "notification_prompted";
+    private static final String PREF_MEDIA_PERMISSION_REQUESTED = "media_permission_requested";
     private static final Uri APP_URL = Uri.parse(BuildConfig.APP_START_URL);
 
     private static volatile boolean inForeground;
     private static volatile MainActivity visibleActivity;
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
-    private PermissionRequest pendingWebPermissionRequest;
+    private final List<PermissionRequest> pendingWebPermissionRequests = new ArrayList<>();
+    private Set<String> requestedMediaPermissions = Collections.emptySet();
+    private boolean mediaPermissionRequestInProgress;
     private String pendingNotificationCallbackId;
     private boolean documentStartScriptSupported;
     private boolean pageLoaded;
@@ -144,9 +147,7 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPermissionRequestCanceled(PermissionRequest request) {
-                if (pendingWebPermissionRequest == request) {
-                    pendingWebPermissionRequest = null;
-                }
+                pendingWebPermissionRequests.remove(request);
             }
 
             @Override
@@ -451,6 +452,10 @@ public final class MainActivity extends Activity {
     }
 
     private void requestMediaPermission(PermissionRequest request) {
+        runOnUiThread(() -> handleMediaPermissionRequest(request));
+    }
+
+    private void handleMediaPermissionRequest(PermissionRequest request) {
         if (!isAppOrigin(request.getOrigin())) {
             request.deny();
             return;
@@ -472,6 +477,10 @@ public final class MainActivity extends Activity {
                 return;
             }
         }
+        if (neededPermissions.isEmpty()) {
+            request.deny();
+            return;
+        }
 
         List<String> missingPermissions = new ArrayList<>();
         for (String permission : neededPermissions) {
@@ -485,8 +494,117 @@ public final class MainActivity extends Activity {
             return;
         }
 
-        pendingWebPermissionRequest = request;
-        requestPermissions(missingPermissions.toArray(new String[0]), REQUEST_MEDIA_PERMISSIONS);
+        pendingWebPermissionRequests.add(request);
+        requestQueuedMediaPermissions();
+    }
+
+    private void requestQueuedMediaPermissions() {
+        if (mediaPermissionRequestInProgress || pendingWebPermissionRequests.isEmpty()) {
+            return;
+        }
+        Set<String> missing = new LinkedHashSet<>();
+        for (PermissionRequest request : pendingWebPermissionRequests) {
+            for (String permission : androidPermissionsFor(request)) {
+                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                    missing.add(permission);
+                }
+            }
+        }
+        if (missing.isEmpty()) {
+            resolvePendingMediaRequests(Collections.emptySet());
+            return;
+        }
+        requestedMediaPermissions = new LinkedHashSet<>(missing);
+        mediaPermissionRequestInProgress = true;
+        getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_MEDIA_PERMISSION_REQUESTED, true)
+                .apply();
+        requestPermissions(missing.toArray(new String[0]), REQUEST_MEDIA_PERMISSIONS);
+    }
+
+    private Set<String> androidPermissionsFor(PermissionRequest request) {
+        Set<String> needed = new LinkedHashSet<>();
+        for (String resource : request.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                needed.add(Manifest.permission.CAMERA);
+            } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                needed.add(Manifest.permission.RECORD_AUDIO);
+            }
+        }
+        return needed;
+    }
+
+    private void resolvePendingMediaRequests(Set<String> permissionsInLastPrompt) {
+        List<PermissionRequest> requests = new ArrayList<>(pendingWebPermissionRequests);
+        Set<String> deniedPermissions = new LinkedHashSet<>();
+        for (PermissionRequest request : requests) {
+            if (!isAppOrigin(request.getOrigin())) {
+                request.deny();
+                pendingWebPermissionRequests.remove(request);
+                continue;
+            }
+            Set<String> required = androidPermissionsFor(request);
+            boolean granted = !required.isEmpty();
+            boolean pendingUnpromptedPermission = false;
+            boolean deniedPermission = false;
+            for (String permission : required) {
+                if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+                    continue;
+                }
+                granted = false;
+                if (!permissionsInLastPrompt.contains(permission)) {
+                    pendingUnpromptedPermission = true;
+                } else {
+                    deniedPermission = true;
+                    deniedPermissions.add(permission);
+                }
+            }
+            if (granted) {
+                request.grant(request.getResources());
+                pendingWebPermissionRequests.remove(request);
+            } else if (deniedPermission) {
+                request.deny();
+                pendingWebPermissionRequests.remove(request);
+            } else if (!pendingUnpromptedPermission) {
+                request.deny();
+                pendingWebPermissionRequests.remove(request);
+            }
+        }
+        maybeOfferMediaSettings(deniedPermissions);
+        if (!pendingWebPermissionRequests.isEmpty()) {
+            requestQueuedMediaPermissions();
+        }
+    }
+
+    private void maybeOfferMediaSettings(Set<String> deniedPermissions) {
+        if (deniedPermissions.isEmpty()
+                || !getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                .getBoolean(PREF_MEDIA_PERMISSION_REQUESTED, false)) {
+            return;
+        }
+        for (String permission : deniedPermissions) {
+            if (shouldShowRequestPermissionRationale(permission)) {
+                return;
+            }
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Camera or microphone permission is off")
+                .setMessage("Allow camera and microphone access in Android app settings to make calls and switch between the front and back cameras.")
+                .setNegativeButton("Not now", null)
+                .setPositiveButton("Open settings", (dialog, which) -> openAppPermissionSettings())
+                .show();
+    }
+
+    private void openAppPermissionSettings() {
+        Intent settings = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName()));
+        try {
+            startActivity(settings);
+        } catch (ActivityNotFoundException exception) {
+            Toast.makeText(this, "Open VNmessenger in Android Settings to allow camera and microphone.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private boolean isAppOrigin(Uri origin) {
@@ -507,24 +625,13 @@ public final class MainActivity extends Activity {
             }
             return;
         }
-        if (requestCode != REQUEST_MEDIA_PERMISSIONS || pendingWebPermissionRequest == null) {
+        if (requestCode != REQUEST_MEDIA_PERMISSIONS) {
             return;
         }
-
-        PermissionRequest request = pendingWebPermissionRequest;
-        pendingWebPermissionRequest = null;
-        if (!isAppOrigin(request.getOrigin())) {
-            request.deny();
-            return;
-        }
-
-        for (String permission : permissions) {
-            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-                request.deny();
-                return;
-            }
-        }
-        request.grant(request.getResources());
+        mediaPermissionRequestInProgress = false;
+        Set<String> prompted = requestedMediaPermissions;
+        requestedMediaPermissions = Collections.emptySet();
+        resolvePendingMediaRequests(prompted);
     }
 
     @Override
@@ -602,10 +709,10 @@ public final class MainActivity extends Activity {
             fileChooserCallback.onReceiveValue(null);
             fileChooserCallback = null;
         }
-        if (pendingWebPermissionRequest != null) {
-            pendingWebPermissionRequest.deny();
-            pendingWebPermissionRequest = null;
+        for (PermissionRequest request : new ArrayList<>(pendingWebPermissionRequests)) {
+            request.deny();
         }
+        pendingWebPermissionRequests.clear();
         if (webView != null) {
             webView.destroy();
             webView = null;
